@@ -844,8 +844,8 @@
 			]
 		},
 		"lambda": {
-			"comment": "|a, b: T| value. A bar opens a lambda where a value may start: after =, (, a comma, {, [, or a word such as return. After a type it is a union, and |> is the pipe. A parameter type stops at the bar that closes, so a union there stands in parens.",
-			"begin": "(?:(?<=[=(,{\\[])|(?<=\\breturn)|(?<=\\bthen)|(?<=\\belse)|(?<=\\band)|(?<=\\bor)|(?<=\\bnot)|(?<=\\bdo))[ \\t]*(\\|)(?!>)",
+			"comment": "|a, b: T| value. A bar opens a lambda where a value may start: after =, (, a comma, {, [, or a word such as return, or at the start of a line when the closing bar is on that line. After a type it is a union, and |> is the pipe. A parameter type stops at the bar that closes, so a union there stands in parens.",
+			"begin": "(?:(?<=[=(,{\\[])|(?<=\\breturn)|(?<=\\bthen)|(?<=\\belse)|(?<=\\band)|(?<=\\bor)|(?<=\\bnot)|(?<=\\bdo)|^(?=[ \\t]*\\|[^|\\n]*\\|(?!>)))[ \\t]*(\\|)(?!>)",
 			"beginCaptures": {
 				"1": {
 					"name": "punctuation.definition.parameters.begin.aly"
