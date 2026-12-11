@@ -9,9 +9,18 @@ strict superset of Luau that compiles to plain Luau.
 | `zed`    | Zed     | Syntax through the Luau grammar, the language server |
 | `nvim`   | Neovim  | Syntax, the language server, the settings of VS Code |
 
-Each extension starts `alloy-lsp` from PATH or from a setting. The
-binaries come from the `alloy` repository: `scripts/build.sh --install`
-there puts them in `~/.alloy/bin`.
+Each extension starts the language server with `alloy lsp`. It takes
+`alloy` from PATH or from a setting. Install `alloy` with one of these:
+
+```sh
+cargo install alloy-luau
+rokit add alloy-luau/alloy
+embr tool add alloy         # then `embr install`
+```
+
+Alloy 0.2 and older has the server as a second binary, `alloy-lsp`. Each
+extension still starts that binary on a machine that has it. The README
+of each extension gives the rule.
 
 ```sh
 cd vscode

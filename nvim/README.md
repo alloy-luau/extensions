@@ -24,8 +24,8 @@ lints, and the rewrites.
 
 ## Install
 
-1. Put `alloy` and `alloy-lsp` on the PATH: `alloy self install`, or
-   a release zip.
+1. Put `alloy` on the PATH: `cargo install alloy-luau`,
+   `rokit add alloy-luau/alloy`, or `embr tool add alloy`.
 2. Clone this repository:
 
    ```sh
@@ -66,10 +66,10 @@ vim.g.alloy = {
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `server.path` | `""` | The alloy-lsp binary. Empty means `~/.alloy/bin/alloy-lsp`, then PATH. |
-| `server.args` | `{}` | Extra arguments for alloy-lsp. |
+| `server.path` | `""` | The alloy binary. The plugin starts it as `alloy lsp`. Empty means alloy on PATH. |
+| `server.args` | `{}` | Extra arguments for the server, after `alloy lsp`. |
 | `server.luauLspPath` | `""` | The luau-lsp binary. Empty means the one a VS Code luau-lsp extension ships, then PATH. |
-| `server.logLevel` | `"warn"` | What alloy-lsp writes to its log: `off`, `error`, `warn`, `info`, `debug`, `trace`. |
+| `server.logLevel` | `"warn"` | What the server writes to its log: `off`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `trace.server` | `"off"` | The trace the client asks for: `off`, `messages`, `verbose`. |
 | `types.definitionFiles` | `{}` | Declaration files whose globals every file sees. A relative path reads from the project root. |
 | `inlayHints.variableTypes` | `true` | The type of a variable. |
@@ -158,6 +158,14 @@ extension.
 
 ## The server command
 
+The server is `alloy lsp`. Alloy 0.2 and older has it as a second
+binary, `alloy-lsp`, and the plugin still starts that binary in two
+cases: the `alloy` on PATH has no `lsp` command, or `server.path` names
+a file called `alloy-lsp`. An `alloy` that has the `lsp` command wins
+over an `alloy-lsp` on PATH. The `bin` directories of `~/.alloy`,
+`~/.ember`, `~/.rokit`, `~/.aftman`, `~/.foreman`, `~/.cargo`, and
+`~/.local` go in front of PATH for the search.
+
 `server.path`, `server.luauLspPath`, and `server.args` cover most
 changes to the command. To replace the whole command, set it before the
 first Alloy file opens:
@@ -165,7 +173,7 @@ first Alloy file opens:
 ```lua
 vim.lsp.config("alloy_lsp", {
   cmd = {
-    "/home/me/.alloy/bin/alloy-lsp",
+    "/home/me/.cargo/bin/alloy", "lsp",
     "--luau-lsp", "/home/me/.ember/bin/luau-lsp",
     "--definitions", "types/globalTypes.d.luau",
   },

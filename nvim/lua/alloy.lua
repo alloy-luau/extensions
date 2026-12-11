@@ -12,7 +12,8 @@ local watch_typed_keys
 
 M.defaults = {
   server = {
-    -- "" means ~/.alloy/bin/alloy-lsp when it exists, then alloy-lsp on PATH.
+    -- The alloy binary; the plugin starts it as `alloy lsp`. "" means
+    -- alloy on PATH. A path to an alloy-lsp of alloy 0.2 also works.
     path = "",
     args = {},
     -- "" means the binary of the VS Code luau-lsp extension when one is
@@ -87,7 +88,7 @@ end
 M.tool_path = tool_path
 
 -- The luau-lsp binary: the setting, then the one a VS Code luau-lsp
--- extension ships. nil leaves the choice to alloy-lsp, which reads PATH.
+-- extension ships. nil leaves the choice to the server, which reads PATH.
 local function luau_lsp_path(config)
   if config.server.luauLspPath ~= "" then
     return vim.fn.expand(config.server.luauLspPath)
@@ -137,13 +138,46 @@ local function roblox_args()
   return args
 end
 
+-- Whether `cmd --version` runs and exits with 0, where the server will
+-- run. A tool manager picks the version of alloy from the directory.
+local function answers(cmd, root)
+  local probe = vim.list_extend(vim.deepcopy(cmd), { "--version" })
+  local ok, job = pcall(vim.system, probe, { cwd = root, env = { PATH = tool_path() }, timeout = 5000 })
+  return ok and job:wait().code == 0
+end
+
+-- The server: the binary, and `lsp` when the binary is alloy.
+--
+-- The server is `alloy lsp` since alloy 0.3. In alloy 0.2 and older it
+-- is a binary of its own, alloy-lsp, and that alloy has no `lsp` command.
+--
+-- A path from the setting starts as its file name says: alloy-lsp takes
+-- the options as they are, and any other name takes `lsp` first. With no
+-- setting, alloy on PATH is the server when it answers `alloy lsp
+-- --version`. An old alloy fails there, and alloy-lsp is the server.
+local function server(config, root)
+  if config.server.path ~= "" then
+    local path = vim.fn.expand(config.server.path)
+    local old = vim.fs.basename(path):gsub("%.exe$", "") == "alloy-lsp"
+    return old and { path } or { path, "lsp" }
+  end
+  for _, cmd in ipairs({ { "alloy", "lsp" }, { "alloy-lsp" } }) do
+    if answers(cmd, root) then
+      return cmd
+    end
+  end
+  vim.notify(
+    "Alloy: no `alloy` on PATH answers `alloy lsp`. Install alloy with `cargo install alloy-luau`, "
+      .. "`rokit add alloy-luau/alloy`, or `embr tool add alloy`. Or set server.path in vim.g.alloy.",
+    vim.log.levels.ERROR
+  )
+  return { "alloy", "lsp" }
+end
+
 --- The command line of the server for a project at `root`.
 function M.command(root)
   local config = M.config()
-  local installed = vim.env.HOME .. "/.alloy/bin/alloy-lsp"
-  local command = config.server.path ~= "" and vim.fn.expand(config.server.path)
-    or (exists(installed) and installed or "alloy-lsp")
-  local cmd = { command }
+  local cmd = server(config, root)
   local luau_lsp = luau_lsp_path(config)
   if luau_lsp then
     vim.list_extend(cmd, { "--luau-lsp", luau_lsp })

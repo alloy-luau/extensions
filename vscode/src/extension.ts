@@ -47,6 +47,7 @@ import {
 	type ServerOptions,
 } from 'vscode-languageclient/node'
 import { matchIndent, signatureEndIndent, signatureIndent } from './indent'
+import { findServer, NO_SERVER } from './server'
 
 /** One server per workspace folder, keyed by the folder's URI. A
  *  server roots its mirror, its luau-lsp, and its ingots at one folder,
@@ -87,12 +88,6 @@ function toolDirs(): string[] {
 function serverEnv(): NodeJS.ProcessEnv {
 	const current = process.env.PATH ?? ''
 	return { ...process.env, PATH: [...toolDirs(), current].join(delimiter) }
-}
-
-/** Where `alloy self install` puts the server. */
-function installedServer(): string | undefined {
-	const candidate = join(homedir(), '.alloy', 'bin', `alloy-lsp${EXE}`)
-	return existsSync(candidate) ? candidate : undefined
 }
 
 /**
@@ -207,9 +202,19 @@ function luauLspPath(): string | undefined {
 	return config.get<string>('server.luauLspPath', '').trim() || bundledLuauLsp()
 }
 
-async function serverCommand(): Promise<{ command: string; args: string[] }> {
+/** The server and its whole command line, or nothing when the machine
+ *  has no server. `findServer` holds the rule. */
+async function serverCommand(
+	folder: WorkspaceFolder | undefined,
+): Promise<{ command: string; args: string[]; version: string } | undefined> {
 	const config = workspace.getConfiguration('alloy-luau')
-	const configured = config.get<string>('server.path', '').trim()
+	const server = await findServer(
+		config.get<string>('server.path', '').trim(),
+		{ cwd: folder?.uri.fsPath, env: serverEnv() },
+	)
+	if (server === undefined) {
+		return undefined
+	}
 	const luauLsp = luauLspPath()
 	const roblox = await robloxDefinitions()
 	const definitions = [
@@ -217,7 +222,7 @@ async function serverCommand(): Promise<{ command: string; args: string[] }> {
 		...list(workspace.getConfiguration('luau-lsp'), 'types.definitionFiles'),
 		...list(config, 'types.definitionFiles'),
 	]
-	const args: string[] = []
+	const args: string[] = [...server.lead]
 	if (luauLsp !== undefined && luauLsp.length > 0) {
 		args.push('--luau-lsp', luauLsp)
 	}
@@ -229,9 +234,7 @@ async function serverCommand(): Promise<{ command: string; args: string[] }> {
 	}
 	args.push('--log-level', config.get<string>('server.logLevel', 'warn'))
 	args.push(...list(config, 'server.args'))
-	const command =
-		configured.length > 0 ? configured : (installedServer() ?? 'alloy-lsp')
-	return { command, args }
+	return { command: server.command, args, version: server.version }
 }
 
 const FFLAGS_URL =
@@ -659,21 +662,6 @@ async function generateSourcemap(): Promise<void> {
 	}
 }
 
-/** The server's `--version` line. Every build of one release prints
- *  the same version, and the commit in it tells a stale install from a
- *  new build. */
-function serverVersion(command: string): Promise<string> {
-	return new Promise((resolve) => {
-		exec(
-			`"${command}" --version`,
-			{ timeout: 5000, env: serverEnv() },
-			(error, stdout) => {
-				resolve(error ? `unknown (${error.message})` : stdout.trim())
-			},
-		)
-	})
-}
-
 /** The languages the server answers for. */
 const SERVED = [
 	'alloy-luau',
@@ -702,9 +690,17 @@ async function startClient(folder: WorkspaceFolder | undefined): Promise<void> {
 		return
 	}
 	output ??= window.createOutputChannel('Alloy')
-	const { command, args } = await serverCommand()
+	const server = await serverCommand(folder)
+	if (server === undefined) {
+		output.appendLine(NO_SERVER)
+		window.showErrorMessage(`Alloy: ${NO_SERVER}`)
+		return
+	}
+	const { command, args } = server
 	output.appendLine(`starting: ${command} ${args.join(' ')}`)
-	output.appendLine(`server: ${await serverVersion(command)}`)
+	// Every build of one release prints the same version, and the commit
+	// in the line tells a stale install from a new build.
+	output.appendLine(`server: ${server.version}`)
 	const options = { env: serverEnv() }
 	const serverOptions: ServerOptions = {
 		run: { command, args, options },
