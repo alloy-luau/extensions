@@ -193,6 +193,14 @@ const cases = [
 		['attribute', NAME],
 		['with', 'keyword.control.aly'],
 	],
+	// A lambda on its own line, as an argument after `f(` and a line break,
+	// is still a lambda: its body is no type.
+	[
+		'    |player: Player, slot: number| guns:take(player, slot)',
+		['player', 'variable.parameter.aly'],
+		['guns', NAME],
+		['take', 'entity.name.function.aly'],
+	],
 ]
 
 const grammar = await grammarOf(scopeOf('case.aly'))
