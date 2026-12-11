@@ -2358,7 +2358,7 @@
         },
         "AlloyExperimentalTableShuffle": {
           "type": "boolean",
-          "description": "`table.shuffle(t)` puts the items of an array in a random order, in place. `table.shuffle(t, seed)` gives the same order for the same seed, on every platform. A local named `table` keeps its own `shuffle`.",
+          "description": "`table.shuffle(t)` puts the items of an array in a random order, in place. `table.shuffle(t, seed)` gives the same order for the same seed, on every platform. A local named `table` keeps its own `shuffle`. With `AlloyExperimentalTableStdInheritance` on, `t:shuffle()` is the method form.",
           "default": false
         },
         "AlloyExperimentalConditionalContractsSyntax": {
