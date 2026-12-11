@@ -476,6 +476,11 @@
 					"match": "(?<![.:])\\b(?:private|public)\\b(?=[ \\t]+(?:function\\b|(?!(?:end|then|else|elseif|do|until|and|or|not|in|is|as|satisfies|where|return|local|const|break|continue|with|from|band|bor|bxor|shl|shr)\\b)[A-Za-z_]))"
 				},
 				{
+					"comment": "static before `function`, `const`, or a name on the same line: a static member of a struct or an impl. `local static = 1` and `if static then` keep the name.",
+					"name": "storage.modifier.aly",
+					"match": "(?<![.:])\\bstatic\\b(?=[ \\t]+(?:function\\b|const\\b|(?!(?:end|then|else|elseif|do|until|and|or|not|in|is|as|satisfies|where|return|local|const|break|continue|with|from|band|bor|bxor|shl|shr)\\b)[A-Za-z_]))"
+				},
+				{
 					"name": "keyword.control.aly",
 					"match": "\\b(?:if|then|elseif|else|end|for|in|while|do|repeat|until|return|break|continue|with|as|case|default|where)\\b"
 				},
@@ -522,9 +527,9 @@
 					"match": "(?<![.:])\\bexport\\b(?=[ \\t]*\\{|[ \\t]+(?:type|default|local|const|function|class|open|async|enum|struct|trait|interface|remote|message|attribute|macro|namespace|impl)\\b)"
 				},
 				{
-					"comment": "async is the modifier before function or do; `local async = false` and `async(x)` are a local named async",
+					"comment": "async is the modifier before function, static function, or do; `local async = false` and `async(x)` are a local named async",
 					"name": "storage.type.aly",
-					"match": "(?<![.:])\\basync\\b(?=[ \\t]+(?:function|do)\\b)"
+					"match": "(?<![.:])\\basync\\b(?=[ \\t]+(?:static[ \\t]+)?(?:function|do)\\b)"
 				},
 				{
 					"comment": "using opens a statement: a name follows it, then `=` or the `:` of its type; `using = f` and `using.f` are a local named using",

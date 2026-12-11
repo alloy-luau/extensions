@@ -178,6 +178,27 @@ const cases = [
 	['trait Shape', ['trait', 'storage.type.aly']],
 	['export attribute tagged on struct', ['attribute', 'storage.type.aly']],
 	['private function hidden() end', ['private', 'storage.modifier.aly']],
+	// `static` marks a member of the type before `function`, `const`,
+	// or a name. Every other use is a name.
+	[
+		'static function new(coins: number): Wallet',
+		['static', 'storage.modifier.aly'],
+	],
+	['static made: number = 0', ['static', 'storage.modifier.aly']],
+	['static const MAX: number = 1000', ['static', 'storage.modifier.aly']],
+	[
+		'private static registry: { Wallet } = {}',
+		['private', 'storage.modifier.aly'],
+		['static', 'storage.modifier.aly'],
+	],
+	[
+		'async static function load(): Wallet',
+		['async', 'storage.type.aly'],
+		['static', 'storage.modifier.aly'],
+	],
+	['local static = 1', ['static', NAME]],
+	['if static then', ['static', NAME]],
+	['t.static = 1', ['static', 'variable.other.property.aly']],
 	[
 		'enum Color as Red, Green end',
 		['Red', MEMBER],
