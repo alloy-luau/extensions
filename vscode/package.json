@@ -220,7 +220,7 @@
 				"alloy-luau.server.path": {
 					"type": "string",
 					"default": "",
-					"description": "Path to the alloy-lsp binary. Empty means ~/.alloy/bin/alloy-lsp when it exists, then alloy-lsp on PATH."
+					"description": "Path to the alloy binary. The extension starts it as `alloy lsp`. Empty means alloy on PATH. A path to an alloy-lsp binary of alloy 0.2 or older also works."
 				},
 				"alloy-luau.types.definitionFiles": {
 					"type": "array",
@@ -236,12 +236,12 @@
 						"type": "string"
 					},
 					"default": [],
-					"description": "Extra arguments passed to alloy-lsp."
+					"description": "Extra arguments passed to the language server, after `alloy lsp`."
 				},
 				"alloy-luau.server.luauLspPath": {
 					"type": "string",
 					"default": "",
-					"description": "Path to the luau-lsp binary alloy-lsp runs as its child. Empty means the binary of the luau-lsp extension when it is installed, then luau-lsp on PATH."
+					"description": "Path to the luau-lsp binary the language server runs as its child. Empty means the binary of the luau-lsp extension when it is installed, then luau-lsp on PATH."
 				},
 				"alloy-luau.server.logLevel": {
 					"type": "string",
@@ -262,7 +262,7 @@
 						"Every message in both directions."
 					],
 					"default": "warn",
-					"description": "What alloy-lsp writes to the Alloy output channel. A change restarts the server."
+					"description": "What the language server writes to the Alloy output channel. A change restarts the server."
 				},
 				"alloy-luau.trace.server": {
 					"type": "string",
@@ -272,7 +272,7 @@
 						"verbose"
 					],
 					"default": "off",
-					"description": "Trace the messages between VS Code and alloy-lsp in the Alloy output channel. This is the client side; server.logLevel is the server side."
+					"description": "Trace the messages between VS Code and the language server in the Alloy output channel. This is the client side; server.logLevel is the server side."
 				},
 				"alloy-luau.inlayHints.variableTypes": {
 					"type": "boolean",
@@ -399,7 +399,7 @@
 		"compile": "tsc -p ./",
 		"watch": "tsc -watch -p ./",
 		"lint": "biome ci .",
-		"test": "npm run -s compile && node scripts/indent.mjs && node scripts/scopes.mjs",
+		"test": "npm run -s compile && node scripts/indent.mjs && node scripts/scopes.mjs && node scripts/server.mjs",
 		"package": "vsce package --skip-license"
 	},
 	"dependencies": {

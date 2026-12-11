@@ -2,9 +2,17 @@
 
 Language support for Alloy (`.aly`) and Alloy JSX (`.alx`).
 
-The extension starts `alloy-lsp` and speaks the Language Server Protocol to
-it. It looks in `~/.alloy/bin` first, where `alloy self install` puts the
-server, then on `PATH`. Set `alloy-luau.server.path` for another location.
+The extension starts the language server, `alloy lsp`, and speaks the
+Language Server Protocol to it. It takes `alloy` from `PATH`. Set
+`alloy-luau.server.path` for another location. Install `alloy` with
+`cargo install alloy-luau`, `rokit add alloy-luau/alloy`, or
+`embr tool add alloy`.
+
+Alloy 0.2 and older has the server as a second binary, `alloy-lsp`. The
+extension still starts it in two cases: the `alloy` on `PATH` has no `lsp`
+command, or `alloy-luau.server.path` names a file called `alloy-lsp`. An
+`alloy` that has the `lsp` command wins over an `alloy-lsp` on `PATH`.
+
 The server runs `luau-lsp` as a child: `alloy-luau.server.luauLspPath` when
 set, else the binary of the luau-lsp extension when it is installed, else
 the one on `PATH`. The `bin` directories of `~/.alloy`, `~/.ember`,
